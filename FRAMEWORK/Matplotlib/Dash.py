@@ -546,7 +546,6 @@ dbc.Card(
             }
         ),
         dbc.CardBody([
-
             html.Label("Select File"),
             dcc.Dropdown(
                 id="file-select",
@@ -577,8 +576,9 @@ dbc.Card(
                     {"label": "Pie Chart", "value": "pie"}
                 ],
                 placeholder="Choose a Chart Type"
-            )
-
+            ),
+            html.Br(),
+            html.Br()
         ])
     ],
     style={
@@ -642,7 +642,6 @@ dbc.Card(
         "marginLeft": "10px"
     }
     ),
-
     dcc.Download(id="download-comparison"),
     html.Button(
     "Common Columns",
@@ -683,14 +682,12 @@ dbc.Card(
     ),
 dcc.Tabs([
     dcc.Tab(label="Visualization", children=[
-
         dcc.Loading(
             type="circle",#it shows the circle spinning when it is loading
             children=[
                 dcc.Graph(id="output-graph")
             ]
         ),
-
         dcc.Loading(
             type="cube",#it also shows the spinning cube
             children=[
@@ -704,7 +701,6 @@ dcc.Tabs([
         html.Div(id="comparison-output"),
         html.Div(id="common-columns-output")
     ]),
-
     dcc.Tab(label="Merge", children=[
         dcc.Dropdown(id="merge-column"),
         html.Div(id="merge-output")
@@ -720,9 +716,17 @@ dcc.Tabs([
     html.Br(),
     html.Div(id="top-correlations"),
     html.Br(),
-    html.Div(id="overview-report")
+    html.Div(id="overview-report"),
+    html.Br(),
+    html.Button(
+        "show Column Data Types",
+        id="datatype-btn",
+        className="btn btn-primary"
+    ),
+    html.Br(),
+    html.Br(),
+    html.Div(id="datatype-output")
 ])
-
 ]),
     # Toast component (hidden by default)
     dbc.Toast(
@@ -742,7 +746,6 @@ dcc.Tabs([
         "marginTop": "20px"
         }
     ),
-
     dbc.RadioItems(
     id="report-type",
     options=[
@@ -762,9 +765,7 @@ dcc.Tabs([
         "borderColor": "#0d6efd"
         }
     ),
-
     html.Br(),
-
     dbc.Checklist(
     id="report-options",
     options=[
@@ -845,11 +846,14 @@ def update_kpis(selected_file, contents):
         (df.shape[0] * df.shape[1])) * 100,
         2
     )
-    score = round(
-        100 -
-        missing_pct -
-        (df.duplicated().sum()/len(df))*100
-    )
+    if len(df) == 0:
+        score=0
+    else:
+        score = round(
+            100 -
+            missing_pct -
+            (df.duplicated().sum()/len(df))*100
+        )
     return dbc.Row([
         dbc.Col(
             dbc.Card(
@@ -895,56 +899,6 @@ def update_kpis(selected_file, contents):
             ), width=3
         )
     ])
-@app.callback(
-    Input("file-select", "value"),
-    State("upload-data", "contents"),
-    prevent_initial_call=True
-)
-def update_kpi_cards(selected_file, contents):
-    dfs = parse_multiple(contents)
-    idx = selected_file if selected_file is not None else 0
-    if idx >= len(dfs):
-        idx = 0
-    df = dfs[idx]
-    cards = dbc.Row([
-        dbc.Col(
-            dbc.Card(
-                dbc.CardBody([
-                    html.H4(len(df)),
-                    html.P("Rows")
-                ])
-            ),
-            width=3
-        ),
-        dbc.Col(
-            dbc.Card(
-                dbc.CardBody([
-                    html.H4(len(df.columns)),
-                    html.P("Columns")
-                ])
-            ),
-            width=3
-        ),
-        dbc.Col(
-            dbc.Card(
-                dbc.CardBody([
-                    html.H4(df.isna().sum().sum()),
-                    html.P("Missing Values")
-                ])
-            ),
-            width=3
-        ),
-        dbc.Col(
-            dbc.Card(
-                dbc.CardBody([
-                    html.H4(df.duplicated().sum()),
-                    html.P("Duplicate Rows")
-                ])
-            ),
-            width=3
-        )
-    ])
-    return cards
 #smart Recommendation 
 '''
 example ⇓
@@ -1549,22 +1503,63 @@ def show_selected_preview(n_clicks, contents, filenames):
         ],
         page_size=5,
         style_header={
-            "backgroundColor": "#333",
-            "color":"white",
-            "fontWeight":"bold"
-
+        "backgroundColor": "#333",
+        "color": "white",
+        "fontWeight": "bold"
         },
         style_cell={
-            "backgroundColor":"#222",
-            "color":"white",
-            "textAlign":"left"
-        }
+        "backgroundColor": "#222",
+        "color": "white",
+        "textAlign": "left"
+        },
+        style_data_conditional=[
+            {
+                "if": {"row_index": "odd"},
+                "backgroundColor": "#2d2d2d"
+            }
+        ]
     )
     return dbc.Card(
         dbc.CardBody([
             html.H5(f"Preview of {filenames[idx]}"),
             table
         ])
+    )
+@app.callback(
+    Output("datatype-output", "children"),
+    Input("datatype-btn", "n_clicks"),
+    State("upload-data", "contents"),
+    State("file-select", "value"),
+    prevent_initial_call=True
+)
+def show_datatypes(n_clicks, contents, selected_file):
+    if contents is None:
+        return "Upload a file first"
+    dfs = parse_multiple(contents)
+    idx = selected_file if selected_file is not None else 0
+    if idx >= len(dfs):
+        idx = 0
+    df = dfs[idx]
+    datatype_df = pd.DataFrame({
+        "Column": df.columns,
+        "Data Type": [str(dtype) for dtype in df.dtypes]
+    })
+    return dash_table.DataTable(
+        data=datatype_df.to_dict("records"),
+        columns=[
+            {"name": i, "id": i}
+            for i in datatype_df.columns
+        ],
+        page_size=10,
+        style_header={
+            "backgroundColor": "#0d6efd",
+            "color": "white",
+            "fontWeight": "bold"
+        },
+        style_cell={
+            "textAlign": "left",
+            "padding": "10px"
+        }
     )
 @app.callback(
     Output("duplicate-output", "children"),
@@ -1734,10 +1729,8 @@ def dataset_score(selected_file, contents):
         /
         (df.shape[0] * df.shape[1])
     ) * 100
-    duplicate_pct = (
-        df.duplicated().sum()
-        /
-        len(df)
+    duplicate_pct =0 if len(df)==0 else (
+        df.duplicated().sum()/len(df)
     ) * 100
     score = max(
         0,
