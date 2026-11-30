@@ -714,6 +714,8 @@ dcc.Tabs([
     html.Br(),
     html.Div(id="outlier-report"),
     html.Br(),
+    html.Div(id="strong-correlations"),
+    html.Br(),
     html.Div(id="top-correlations"),
     html.Br(),
     html.Div(id="overview-report"),
@@ -1017,6 +1019,64 @@ def update_merge_columns(contents):
     default_value = common[0] if common else None
 
     return options, default_value
+@app.callback(
+    Output("strong-correlations", "children"),
+    Input("file-select", "value"),
+    State("upload-data", "contents"),
+    prevent_initial_call=True
+)
+def strong_correlations(selected_file, contents):
+
+    dfs = parse_multiple(contents)
+
+    idx = selected_file if selected_file is not None else 0
+
+    if idx >= len(dfs):
+        idx = 0
+
+    df = dfs[idx]
+
+    corr = df.corr(numeric_only=True)
+
+    if corr.empty:
+        return ""
+
+    results = []
+    seen = set()
+
+    for col1 in corr.columns:
+        for col2 in corr.columns:
+
+            if col1 == col2:
+                continue
+
+            value = abs(corr.loc[col1, col2])
+
+            if value >= 0.7:
+
+                key = tuple(sorted([col1, col2]))
+
+                if key not in seen:
+                    seen.add(key)
+
+                    results.append(
+                        html.Li(
+                            f"{col1} ↔ {col2} = {value:.2f}"
+                        )
+                    )
+
+    if not results:
+        return dbc.Alert(
+            "No strong correlations found.",
+            color="info"
+        )
+
+    return dbc.Card(
+        dbc.CardBody([
+            html.H5("🔥 Strong Correlations"),
+            html.Ul(results)
+        ])
+    )#for strong correlations
 @app.callback(
     Output("download-comparison", "data"),
     Input("download-comparison-btn", "n_clicks"),
