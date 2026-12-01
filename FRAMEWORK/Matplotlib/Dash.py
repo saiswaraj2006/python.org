@@ -1365,12 +1365,19 @@ def dataset_overview(selected_file, contents):
 
     return dbc.Card(
         dbc.CardBody([
-            html.H4("Dataset Overview"),
-            html.P(f"Rows: {len(df)}"),
-            html.P(f"Columns: {len(df.columns)}"),
-            html.P(f"Missing Values: {df.isna().sum().sum()}"),
-            html.P(f"Duplicate Rows: {df.duplicated().sum()}"),
-            html.P(f"Memory Usage: {memory_mb:.2f} MB")
+            html.H4("📊 Dataset Overview"),
+
+            html.P(f"📄 Rows: {len(df)}"),
+            html.P(f"📋 Columns: {len(df.columns)}"),
+            html.P(f"⚠️ Missing Values: {df.isna().sum().sum()}"),
+            html.P(f"🔁 Duplicate Rows: {df.duplicated().sum()}"),
+            html.P(f"💾 Memory Usage: {memory_mb:.2f} MB"),
+
+            html.Hr(),
+
+            html.P(
+            f"🕒 Analysis Time: {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')}"
+            )
         ])
     )
 #callback for table+graph
