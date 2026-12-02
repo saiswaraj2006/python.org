@@ -493,6 +493,13 @@ app.layout = html.Div(
     id="main-container",
     children=[
         html.H1("Upload Your Dataset Explorer"),
+        dbc.Alert([
+                html.H4("📊 Dataset Explorer Dashboard"),
+                html.P(
+                        "Upload, analyze, visualize, compare and merge datasets.")],
+            color="primary"
+        ),
+
     dbc.Switch(
         id="theme-switch",
         label="🌙 Dark Mode",
@@ -721,7 +728,7 @@ dcc.Tabs([
     html.Div(id="overview-report"),
     html.Br(),
     html.Button(
-        "show Column Data Types",
+        "Show Column Data Types",
         id="datatype-btn",
         className="btn btn-primary"
     ),
@@ -795,15 +802,25 @@ dcc.Tabs([
     size="lg",
     className="mt-2"
     ),
-
     dcc.Download(id="download-report"),
     html.Button(
     "Download Filtered CSV",
     id="download-btn"
     ),
     dcc.Download(id="download-data"),
+    html.Hr(),
+    html.Div(
+        [
+            html.H6("Created using Dash, Plotly, Pandas and Bootstrap"),
+            html.P("Interactive Data Analytics Dashboard")
+        ],
+        style={
+        "textAlign": "center",
+        "color": "gray"
+        }
+    ),
     ]
-)
+    )
 def parse_multiple(contents_list):
     dfs = []
     for content in contents_list[:2]:
@@ -1372,9 +1389,13 @@ def dataset_overview(selected_file, contents):
             html.P(f"⚠️ Missing Values: {df.isna().sum().sum()}"),
             html.P(f"🔁 Duplicate Rows: {df.duplicated().sum()}"),
             html.P(f"💾 Memory Usage: {memory_mb:.2f} MB"),
-
+            html.P(
+                    f"🔢 Numeric Columns: {len(df.select_dtypes(include='number').columns)}"
+                    ),
+            html.P(
+                    f"📝 Categorical Columns: {len(df.select_dtypes(exclude='number').columns)}"
+                    ),
             html.Hr(),
-
             html.P(
             f"🕒 Analysis Time: {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')}"
             )
