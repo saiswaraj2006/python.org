@@ -496,7 +496,7 @@ app.layout = html.Div(
         dbc.Alert([
                 html.H4("📊 Dataset Explorer Dashboard"),
                 html.P(
-                        "Upload, analyze, visualize, compare and merge datasets.")],
+                        "Upload, Analyze, Visualize, Compare and Merge Datasets.")],
             color="primary"
         ),
 
@@ -809,14 +809,27 @@ dcc.Tabs([
     ),
     dcc.Download(id="download-data"),
     html.Hr(),
+
     html.Div(
         [
-            html.H6("Created using Dash, Plotly, Pandas and Bootstrap"),
-            html.P("Interactive Data Analytics Dashboard")
+            html.H6("Created using Dash, Plotly, Pandas and Bootstrap"),#heading message 
+            html.P("Interactive Data Analytics Dashboard"),
+            html.P(["GitHub: ",
+                html.A("View Profile",
+                        href="https://github.com/saiswaraj2006",#the github link
+                        target="_blank" #The link opens in a new browser tab
+                    )
+            ]),
+            html.P(["LinkedIn: ",
+            html.A("Connect with Me",
+                    href="https://www.linkedin.com/in/YOUR_LINKEDIN_USERNAME",
+                    target="_blank"
+                )
+            ])
         ],
         style={
-        "textAlign": "center",
-        "color": "gray"
+            "textAlign": "center",
+            "color": "gray"
         }
     ),
     ]
