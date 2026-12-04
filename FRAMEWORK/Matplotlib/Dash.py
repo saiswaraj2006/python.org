@@ -794,20 +794,33 @@ dcc.Tabs([
     value=["overview", "quality"],
     switch=True
     ),
-    html.Br(),
-    dbc.Button(
-    "📥 Download Analysis Report",
-    id="download-report-btn",
-    color="success",
-    size="lg",
-    className="mt-2"
-    ),
-    dcc.Download(id="download-report"),
-    html.Button(
-    "Download Filtered CSV",
-    id="download-btn"
-    ),
-    dcc.Download(id="download-data"),
+    dbc.Row([
+        dbc.Col(
+            dbc.Button(
+                "📥 Download Report",
+                id="download-report-btn",
+                color="success",
+                size="lg",
+                className="w-100",
+                style={"height":"70px","fontSize":"20px","fontWeight":"bold"}
+            ),
+            width=6
+        ),
+        dbc.Col(
+            dbc.Button(#this is bootstrap stylish button 
+                "📄 Download Filtered CSV",
+                id="download-btn",
+                color="primary",
+                size="lg",
+                className="w-100",
+                style={"height":"70px","fontSize":"20px","fontWeight":"bold"}
+            ),
+            width=6
+        )
+    ]),
+
+dcc.Download(id="download-report"),
+dcc.Download(id="download-data"),
     html.Hr(),
 
     html.Div(
@@ -822,7 +835,7 @@ dcc.Tabs([
             ]),
             html.P(["LinkedIn: ",
             html.A("Connect with Me",
-                    href="https://www.linkedin.com/in/YOUR_LINKEDIN_USERNAME",
+                    href="https://www.linkedin.com/in/sai-swaraj-7557ab3ba",
                     target="_blank"
                 )
             ])
