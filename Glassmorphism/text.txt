@@ -1,0 +1,18 @@
+##Glassmorphism Website Design Python
+Glassmorphism is a modern UI design technique that makes website
+components look like frosted glass.
+
+Its main features are:
+
+🧊 Transparent glass-like cards
+🌫️ Blurred backgrounds
+🌈 Beautiful gradient colors
+✨ Soft shadows and borders
+🎯 Smooth hover animations
+💎 Modern, professional appearance
+
+Python- website backend
+Flask- Python web framework
+HTML- Website structure
+CSS- Glassmorphism effects
+JavaScript- Interactive features
