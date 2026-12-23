@@ -53,3 +53,92 @@ button {
 button:hover {
     background: rgba(255, 255, 255, 0.4);
 }
+/* Background shapes container */
+
+.background-shapes {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* Common circle styling */
+
+.circle {
+    position: absolute;
+    border-radius: 50%;
+
+    filter: blur(3px);
+
+    animation: float 7s ease-in-out infinite alternate;
+}
+
+/* Blue circle */
+
+.circle-1 {
+    width: 250px;
+    height: 250px;
+
+    background: #38bdf8;
+
+    top: 10%;
+    left: 15%;
+}
+
+/* Pink circle */
+
+.circle-2 {
+    width: 300px;
+    height: 300px;
+
+    background: #fb7185;
+
+    bottom: 5%;
+    right: 15%;
+
+    animation-delay: 1s;
+}
+
+/* Purple circle */
+.circle-3 {
+    width: 180px;
+    height: 180px;
+
+    background: #a78bfa;
+
+    top: 45%;
+    left: 45%;
+
+    animation-delay: 2s;
+}
+
+/* Floating animation */
+
+@keyframes float {
+    0% {
+        transform: translateY(0);
+    }
+
+    100% {
+        transform: translateY(-30px);
+    }
+}
+
+/* this Keeps the glass card above the circles */
+.glass-card {
+    position: relative;
+    z-index: 1;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    background: rgba(255, 255, 255, 0.12);
+
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .circle {
+        animation: none;
+    }
+}
